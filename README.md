@@ -15,6 +15,7 @@ Une el trabajo de `dev/daniel` y `dev/mazen` y usa el mismo generador v1.1.2, co
 - Concordancia de "nosotros", 5 verbos ambiguos fuera (V26) y tope de reglas [DERIVADA] (49,5 %).
 - **Dataset:** `data/synthetic/v1.1.2_300k/` (ver su `README.md`). Las oraciones con problemas bajaron del 35 % al ≈11 % en muestras revisadas a mano.
 - **Página de avances:** `docs/avances/300k.html` (y `docs/avances/index.html` para el 100k). Se abren con doble clic.
+- **Guía para usar el dataset** (cargarlo, esquema, particiones sin fuga, modo A frente a B): [`DATASET_AGENTES.md`](DATASET_AGENTES.md).
 
 Lo que sigue en este README describe el generador v1.1.2 tal como lo dejó `dev/mazen`. En `dev/Camilo` el notebook ya apunta a esta rama (`RAMA_GITHUB = "dev/Camilo"`) y genera 360.000 ideas (unos 300.000 pares tras quitar duplicados; 37 minutos en local).
 
