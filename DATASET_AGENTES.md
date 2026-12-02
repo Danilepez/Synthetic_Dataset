@@ -97,13 +97,20 @@ ds = load_dataset("csv", data_files="data/synthetic/v1.1.2_300k/chulupi_modo_B.t
 
 Campos útiles para estratificar o analizar: `idea.predicado` (verbo, ser, estar, tener), `idea.modalidad` (afirmativa, negativa, pregunta_si_no, pregunta_info), `idea.tiempo` (SIMP, FUT, REM.C, REM.L) e `idea.sujeto.persona` (1–4).
 
-## 6. Particiones train/dev/test (todavía no existen)
+## 6. Particiones train/dev/test (ya fijadas)
 
-`data/splits/` está vacía. Al crearlas:
+**Usa las de `data/splits/`** (ver su `README.md`): `chulupi_300k_{train,dev,test}_ids.txt`, con 295.754, 3.008 y 3.025 pares. No las regeneres.
 
-1. **Agrupa por la oración fuente (`src`).** Hay 4.175 oraciones de modo B que aparecen dos o más veces (8.708 filas). Son siempre variantes de género cuyo español solo cambia en el género: `P'urixa suqllawa.` → "El político es presidente." / "La política es presidenta.". Todas las filas con el mismo `src` deben ir a la misma partición.
-2. **Usa los mismos `id` en los dos modos.** Así el modelo B y el modelo A se evalúan sobre las mismas ideas.
-3. **Fija la semilla y guarda las listas de `id`** en `data/splits/` (por ejemplo `train_ids.txt`, `dev_ids.txt`, `test_ids.txt`) **antes** de entrenar.
+```python
+ids = {p: set(open(f"data/splits/chulupi_300k_{p}_ids.txt", encoding="utf-8").read().split()) for p in ("train", "dev", "test")}
+B_train = B[B["id"].isin(ids["train"])]                 # igual con A, dev y test
+```
+
+Cómo se hicieron:
+
+1. **Agrupadas por la oración fuente (`src`).** Hay 4.175 oraciones de modo B que aparecen dos o más veces (8.708 filas). Son siempre variantes de género cuyo español solo cambia en el género: `P'urixa suqllawa.` → "El político es presidente." / "La política es presidenta.". Todas las filas con el mismo `src` van a la misma partición.
+2. **Mismos `id` en los dos modos.** Así el modelo B y el modelo A se evalúan sobre las mismas ideas.
+3. **Semilla fija** (`20261201`), con este código:
 
 ```python
 import numpy as np
@@ -116,7 +123,17 @@ B["split"] = grupos.map(particion)
 A["split"] = B["split"].values                          # mismos id y mismo orden (comprobado arriba)
 ```
 
-El test **definitivo** del proyecto es aymara **real** (`data/real/`), no este dataset. Un dev/test sintético solo sirve para vigilar el preentrenamiento.
+El test **definitivo** del proyecto es aymara **real** (AmericasNLP 2021, `test_data/test.aym`), no este dataset. Un dev/test sintético solo sirve para vigilar el preentrenamiento.
+
+### Entrenamiento
+
+`notebooks/entrenamiento_chulupi.ipynb` hace el experimento completo en Colab con NLLB-200 y LoRA, en cuatro condiciones:
+- `cero`: NLLB sin ajuste;
+- `base`: solo aymara real;
+- `B`: Chulupi B y después aymara real;
+- `A`: Chulupi A y después aymara real.
+
+El notebook usa estas particiones, descarga AmericasNLP, guarda todo en Google Drive (si Colab se desconecta, continúa donde se quedó) y termina con una tabla de chrF++ y BLEU, con prueba de significancia.
 
 ## 7. Detalles de texto y tokenización
 
@@ -159,6 +176,8 @@ El test **definitivo** del proyecto es aymara **real** (`data/real/`), no este d
 |---|---|
 | `data/synthetic/v1.1.2_300k/` | El dataset vigente |
 | `notebooks/chulupi_generador.ipynb` | El generador |
+| `notebooks/entrenamiento_chulupi.ipynb` | El experimento: NLLB-200 + LoRA, condiciones cero / base / B / A |
+| `data/splits/` | Particiones fijas del sintético (y cuáles se usan del real) |
 | `docs/specification/chulupi_lang_spec.md` | La especificación (v1.1.2) |
 | `data/lexicon/realismo.yaml` | Capa de realismo R23 |
 | `data/lexicon/lexico_con_raices_v1.0.csv` | Léxico con las raíces (no editar raíces) |

@@ -16,6 +16,14 @@ Une el trabajo de `dev/daniel` y `dev/mazen` y usa el mismo generador v1.1.2, co
 - **Dataset:** `data/synthetic/v1.1.2_300k/` (ver su `README.md`). Las oraciones con problemas bajaron del 35 % al ≈11 % en muestras revisadas a mano.
 - **Página de avances:** `docs/avances/300k.html` (y `docs/avances/index.html` para el 100k). Se abren con doble clic.
 - **Guía para usar el dataset** (cargarlo, esquema, particiones sin fuga, modo A frente a B): [`DATASET_AGENTES.md`](DATASET_AGENTES.md).
+- **Particiones fijas** del sintético en `data/splits/` (295.754 / 3.008 / 3.025, agrupadas por oración fuente).
+- **Entrenamiento** [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Danilepez/Synthetic_Dataset/blob/dev/Camilo/notebooks/entrenamiento_chulupi.ipynb) `notebooks/entrenamiento_chulupi.ipynb` ajusta NLLB-200 (LoRA) en cuatro condiciones sobre el aymara real de AmericasNLP 2021:
+  - NLLB sin ajuste;
+  - solo aymara real;
+  - Chulupi B → aymara real;
+  - Chulupi A → aymara real.
+
+  Mide chrF++ y BLEU con prueba de significancia. Se reanuda solo si Colab se desconecta. La primera vez, córrelo con `PRUEBA_RAPIDA = True` (unos 15 minutos); el experimento completo tarda de 3 a 5 horas en una T4.
 
 Lo que sigue en este README describe el generador v1.1.2 tal como lo dejó `dev/mazen`. En `dev/Camilo` el notebook ya apunta a esta rama (`RAMA_GITHUB = "dev/Camilo"`) y genera 360.000 ideas (unos 300.000 pares tras quitar duplicados; 37 minutos en local).
 
